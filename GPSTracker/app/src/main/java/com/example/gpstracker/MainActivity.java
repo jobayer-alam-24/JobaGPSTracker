@@ -1,12 +1,14 @@
 package com.example.gpstracker;
-
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
+import com.example.gpstracker.LocationService;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -33,8 +35,36 @@ public class MainActivity extends AppCompatActivity {
 
         if (needsRequest) {
             ActivityCompat.requestPermissions(this, permissions, PERMISSION_REQUEST_CODE);
+        } else {
+            startLocationService();
+            finish();
         }
+    }
 
-        finish(); // Close activity, app works in background
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+            boolean allGranted = true;
+            for (int res : grantResults) {
+                if (res != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+
+            if (allGranted) {
+                startLocationService();
+            }
+            finish();
+        }
+    }
+
+    private void startLocationService() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            startForegroundService(new Intent(this, LocationService.class));
+        } else {
+            startService(new Intent(this, LocationService.class));
+        }
     }
 }
